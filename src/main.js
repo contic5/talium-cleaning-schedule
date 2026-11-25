@@ -5,19 +5,12 @@ const sheetId = '1eZEEbRf6XFXrixm5e_DMDhexqj3ecjnwBJKIV57lxBU';
 const range = 'Jobs September 2026';
 
 
-async function fetchJobsORIG()
-{
-    fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${range}?key=${public_apiKey}`)
-  .then(response => response.json())
-  .then(data => {
-    console.log(data.values);
-  });
-}
 async function fetchJobs()
 {
     let response=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${range}?key=${public_apiKey}`)
     let data=await response.json();
     let rows=await data.values;
+    rows.shift();
     console.log(rows);
     let week_jobs_list=await to_dictionaries(rows);
 
