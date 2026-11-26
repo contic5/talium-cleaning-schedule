@@ -1,48 +1,27 @@
-/*THIS KEY IS ONLY FOR ACCESSING PUBLIC GOOGLE FILES*/
-const public_apiKey = 'AIzaSyCAYyVQq7KCgTqcXN9pcpCJ9T3PnvtlT9g';
-
-const sheetId = '1eZEEbRf6XFXrixm5e_DMDhexqj3ecjnwBJKIV57lxBU';
-const range = 'Jobs September 2026';
-
+import {toTitle,to_dictionaries} from "/src/support.js";
 
 async function fetchJobs()
 {
-    let response=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${range}?key=${public_apiKey}`)
-    let data=await response.json();
-    let rows=await data.values;
+    const result = await fetch("/api/fetch_sheet", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    let data=await result.json();
+    console.log(data);
+
+    let rows=data.rows;
+    console.log(rows);
+
     rows.shift();
     console.log(rows);
     let week_jobs_list=await to_dictionaries(rows);
 
-    let week_jobs=await get_current_week(week_jobs_list);
+    week_jobs=await get_current_week(week_jobs_list);
     console.log(week_jobs);
-    display_week_jobs(week_jobs);
-}
-function toTitle(text)
-{
-    let first_letter=text.substring(0,1);
-    first_letter=first_letter.toUpperCase();
-    return first_letter+text.substring(1);
-}
-async function to_dictionaries(rows)
-{
-    let dict_arr=[];
-    let keys=[];
-
-    for(let j=0;j<rows[0].length;j++)
-    {
-        keys.push(rows[0][j]);
-    }
-    for(let i=1;i<rows.length;i++)
-    {
-        let dict={};
-        for(let j=0;j<rows[i].length;j++)
-        {
-            dict[keys[j]]=rows[i][j];
-        }
-        dict_arr.push(dict);
-    }
-    return dict_arr;
+    display_week_jobs();
 }
 async function get_current_week(week_jobs_list) 
 {
@@ -54,20 +33,25 @@ async function get_current_week(week_jobs_list)
     let today=new Date();
     today=today.setDate(today.getDate() - 1);
     console.log(week_jobs_list);
-    week_jobs_list=week_jobs_list.filter(week_jobs=>week_jobs["date_num"]>=today);
-    console.log(week_jobs_list);
-    const week_jobs=week_jobs_list[0];
+    const all_after_jobs_dict=week_jobs_list.filter(week_jobs=>week_jobs["date_num"]>=today);
+    const most_recent_jobs_dict=all_after_jobs_dict[0];
+    leadership_day=most_recent_jobs_dict["date"];
+
+    let week_jobs=[];
+    for(let job of jobs)
+    {
+        week_jobs.push(most_recent_jobs_dict[job]);
+    }
     return week_jobs;
 }
-async function display_week_jobs(week_jobs)
+async function display_week_jobs()
 {
     let results_div=document.getElementById("results");
     results_div.innerHTML="";
-    const jobs=["Trash","Window","Bathroom","Mop"];
     
     let week_h1=document.createElement("h1");
     results_div.appendChild(week_h1);
-    week_h1.innerHTML=`Cleaning Jobs for ${week_jobs["date"]}`;
+    week_h1.innerHTML=`Cleaning Jobs for ${leadership_day}`;
 
     for(let i=0;i<jobs.length;i++)
     {
@@ -87,15 +71,6 @@ async function display_week_jobs(week_jobs)
         card_body.appendChild(card_title);
         card_title.innerHTML=toTitle(job);
 
-         
-
-        /*
-        let card_text=document.createElement("p");
-        card_body.appendChild(card_text);
-        card_text.classList.add("card-text");
-        card_text.innerHTML=week_jobs[job];
-        */
-
         let card_description_p=document.createElement("p");
         card_body.appendChild(card_description_p);
         card_description_p.innerHTML=job_descriptions[i];
@@ -104,7 +79,8 @@ async function display_week_jobs(week_jobs)
         card_body.appendChild(ul);
         ul.classList.add("list-group");
 
-        let names=week_jobs[job].split(",");
+        let names_index=(i+rotation)%jobs.length;
+        let names=week_jobs[names_index].split(",");
         for(let name of names)
         {
             let li=document.createElement("li");
@@ -121,11 +97,40 @@ async function display_week_jobs(week_jobs)
     }
 }
 
+function rotate(change)
+{
+    rotation+=change;
+    display_week_jobs();
+}
+function setup()
+{
+    let rotate_jobs_divs=document.getElementsByClassName("rotate_jobs_div");
+    for(let rotate_jobs_div of rotate_jobs_divs)
+    {
+        let backward_button=document.createElement("button");
+        rotate_jobs_div.appendChild(backward_button);
+        backward_button.classList.add("btn","btn-primary");
+        backward_button.onclick=()=>rotate(-1);
+        backward_button.innerHTML="Back";
+
+        let foward_button=document.createElement("button");
+        rotate_jobs_div.appendChild(foward_button);
+        foward_button.classList.add("btn","btn-primary");
+        foward_button.onclick=()=>rotate(1);
+        foward_button.innerHTML="Forward";
+    }
+}
+
+let week_jobs=[];
+let leadership_day=null;
+const jobs=["Trash","Window","Bathroom","Mop"];
 const job_descriptions=[
     "Rinse out the fish tank, wipe the fish tank with a wipe and then refill the fish tank.",
+    "Make sure to clean both the window glass and the windowsills. Also clean the doors.",
     "",
-    "",
-    "Make sure to add 2 'glugs' of Pine-Sol to the mop bucket."
+    "Make sure to add 3 'glugs' of Pine-Sol to the mop bucket."
 ];
 
+let rotation=0;
+setup();
 fetchJobs();

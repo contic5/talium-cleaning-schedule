@@ -10,11 +10,11 @@ main
 }
 body
 {
-    background-color: lightblue !important;
+    background-color: #01303f;
 }
 main
 {
-    background-color: azure;
+    background-color: #89d6fb;
     padding: 10px;
     min-height: 100vh;
 }

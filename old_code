@@ -1,0 +1,2 @@
+const public_apiKey = process.env.GOOGLE_API_KEY;
+const sheetId = process.env.sheetId;
