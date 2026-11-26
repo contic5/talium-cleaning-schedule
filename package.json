@@ -5,10 +5,10 @@
   "homepage": "https://contic5.github.io/talium-cleaning-schedule",
   "type": "module",
   "scripts": {
-    "predeploy": "vite dist",
+    "predeploy": "vite build",
     "deploy": "gh-pages -d dist",
     "dev": "vite",
-    "build": "vite dist",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "devDependencies": {

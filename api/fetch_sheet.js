@@ -1,6 +1,7 @@
 /// <reference types="node" />
 
 let public_apiKey=process.env.GOOGLE_API_KEY;
+public_apiKey=public_apiKey.replace("'","");
 
 export default async function handler(req, res) 
 {
