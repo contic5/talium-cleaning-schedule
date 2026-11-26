@@ -3,10 +3,14 @@ import {toTitle,to_dictionaries} from "/src/support.js";
 async function fetchJobs()
 {
     const result = await fetch("/api/fetch_sheet", {
-      method: "GET",
+      method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
+      body: JSON.stringify({
+        sheetId:'1eZEEbRf6XFXrixm5e_DMDhexqj3ecjnwBJKIV57lxBU',
+        range:'Jobs September 2026'
+      })
     });
 
     let data=await result.json();
